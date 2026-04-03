@@ -1,0 +1,10 @@
+{
+  "id": "jarvis-hud",
+  "name": "Jarvis HUD",
+  "description": "Propose actions to Jarvis HUD control plane (approval-gated execution).",
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}
