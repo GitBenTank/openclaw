@@ -219,9 +219,14 @@ export async function loadCompactHooksHarness(): Promise<{
             : JSON.parse(JSON.stringify(message)),
         ),
         agent: {
-          replaceMessages: vi.fn((messages: unknown[]) => {
-            session.messages = [...(messages as typeof session.messages)];
-          }),
+          state: {
+            get messages() {
+              return session.messages;
+            },
+            set messages(next: unknown[]) {
+              session.messages = [...next];
+            },
+          },
           streamFn: vi.fn(),
         },
         compact: vi.fn(async () => {

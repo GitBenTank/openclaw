@@ -408,7 +408,7 @@ export async function runEmbeddedPiAgent(
           await copilotTokenState.refreshInFlight;
           return;
         }
-        const { resolveCopilotApiToken } = await import("../../providers/github-copilot-token.js");
+        const { resolveCopilotApiToken } = await import("../../plugin-sdk/github-copilot-token.js");
         copilotTokenState.refreshInFlight = (async () => {
           const githubToken = copilotTokenState.githubToken.trim();
           if (!githubToken) {
@@ -553,7 +553,7 @@ export async function runEmbeddedPiAgent(
         }
         if (model.provider === "github-copilot") {
           const { resolveCopilotApiToken } =
-            await import("../../providers/github-copilot-token.js");
+            await import("../../plugin-sdk/github-copilot-token.js");
           const copilotToken = await resolveCopilotApiToken({
             githubToken: apiKeyInfo.apiKey,
           });

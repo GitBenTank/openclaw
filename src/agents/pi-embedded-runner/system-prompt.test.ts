@@ -9,7 +9,9 @@ type MutableSession = {
 
 type MockSession = MutableSession & {
   agent: {
-    setSystemPrompt: ReturnType<typeof vi.fn>;
+    state: {
+      systemPrompt: string;
+    };
   };
 };
 
@@ -18,8 +20,19 @@ function createMockSession(): {
   setSystemPrompt: ReturnType<typeof vi.fn>;
 } {
   const setSystemPrompt = vi.fn<(prompt: string) => void>();
+  let stored = "";
+  const state: Record<string, unknown> = {};
+  Object.defineProperty(state, "systemPrompt", {
+    enumerable: true,
+    configurable: true,
+    get: () => stored,
+    set: (v: string) => {
+      stored = v;
+      setSystemPrompt(v);
+    },
+  });
   const session = {
-    agent: { setSystemPrompt },
+    agent: { state: state as MockSession["agent"]["state"] },
   } as MockSession;
   return { session, setSystemPrompt };
 }
