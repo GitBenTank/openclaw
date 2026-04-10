@@ -1,6 +1,6 @@
 /**
  * Header-secret Jarvis HUD ingress (demo / alternate Jarvis configs).
- * Production-style signed ingress uses {@link submitSignedJarvisIngress} in `signed-submit.ts`.
+ * Production-style signed ingress uses {@link submitProposalToJarvis} in `signed-submit.ts`.
  */
 
 export const DEFAULT_JARVIS_HUD_BASE_URL = "http://localhost:3000";

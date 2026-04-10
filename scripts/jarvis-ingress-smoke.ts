@@ -4,7 +4,7 @@
  * Run: pnpm jarvis:smoke
  */
 
-import { submitSignedJarvisIngress } from "../src/integrations/jarvis/signed-submit.js";
+import { submitProposalToJarvis } from "../src/integrations/jarvis/signed-submit.js";
 
 const BASE = process.env.JARVIS_BASE_URL ?? "http://localhost:3000";
 const SECRET = process.env.JARVIS_INGRESS_OPENCLAW_SECRET;
@@ -23,7 +23,7 @@ async function main() {
     source: { connector: "openclaw" },
   };
 
-  const res = await submitSignedJarvisIngress({ baseUrl: BASE, secret: SECRET, body });
+  const res = await submitProposalToJarvis({ baseUrl: BASE, secret: SECRET, body });
 
   const j = res.json;
 

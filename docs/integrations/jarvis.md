@@ -2,6 +2,13 @@
 
 OpenClaw can **propose** work to Jarvis HUD (your local or hosted instance). Jarvis remains the **approval and execution** boundary; OpenClaw does not execute proposals.
 
+## URL and env source of truth
+
+- **Signed path** (`pnpm jarvis:smoke`, auto-submit after embedded runs): set **`JARVIS_BASE_URL`**. Default in OpenClaw is `http://localhost:3000`. If Jarvis listens on another host or port (for example `3001`), export `JARVIS_BASE_URL` to match—otherwise requests miss the server.
+- **Header-secret demo** (`pnpm jarvis:demo`): uses **`JARVIS_HUD_BASE_URL`** (same default `http://localhost:3000`). That variable does **not** affect smoke or auto-submit.
+
+`localhost` and `127.0.0.1` are the same machine; pick one style in your own `.env` for clarity. OpenClaw defaults use `localhost` for Jarvis URLs.
+
 ## Signed ingress (recommended)
 
 Used by `pnpm jarvis:smoke` and automatic submission after embedded agent runs.
@@ -30,4 +37,4 @@ Some Jarvis setups accept `x-jarvis-ingress-secret` instead of HMAC. Script: `sc
 - `pnpm jarvis:smoke` — signed `system.note` probe
 - `pnpm jarvis:demo` — header-secret `code.diff` demo body
 
-Shared implementation lives under `src/integrations/jarvis/` (`signed-submit.ts`, `normalize-proposal.ts`, `maybe-auto-submit.ts`, optional `client.ts` for the header demo).
+Shared implementation lives under `src/integrations/jarvis/`: `maybe-auto-submit.ts` (orchestration), `normalize-proposal.ts` (flat body + defaults), `signed-submit.ts` (`submitProposalToJarvis` — HMAC POST), and `client.ts` for the header demo only.

@@ -16,7 +16,7 @@ export function signJarvisOpenclawBody(
   return { timestamp, nonce, signature };
 }
 
-export type SubmitSignedJarvisIngressParams = {
+export type SubmitProposalToJarvisParams = {
   baseUrl: string;
   secret: string;
   /** Plain object; serialized with JSON.stringify (stable key order not guaranteed). */
@@ -24,7 +24,7 @@ export type SubmitSignedJarvisIngressParams = {
   fetchImpl?: typeof fetch;
 };
 
-export type SubmitSignedJarvisIngressResult = {
+export type SubmitProposalToJarvisResult = {
   ok: boolean;
   status: number;
   statusText: string;
@@ -33,11 +33,11 @@ export type SubmitSignedJarvisIngressResult = {
 };
 
 /**
- * POST to Jarvis `/api/ingress/openclaw` with HMAC headers (same contract as `pnpm jarvis:smoke`).
+ * POST a normalized proposal to Jarvis `/api/ingress/openclaw` with HMAC headers (`pnpm jarvis:smoke` contract).
  */
-export async function submitSignedJarvisIngress(
-  params: SubmitSignedJarvisIngressParams,
-): Promise<SubmitSignedJarvisIngressResult> {
+export async function submitProposalToJarvis(
+  params: SubmitProposalToJarvisParams,
+): Promise<SubmitProposalToJarvisResult> {
   const fetchFn = params.fetchImpl ?? fetch;
   const trimmedBase = params.baseUrl.replace(/\/+$/, "");
   const rawBody = JSON.stringify(params.body);

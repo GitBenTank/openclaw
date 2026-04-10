@@ -1245,6 +1245,8 @@ export async function runEmbeddedPiAgent(
             didSendViaMessagingTool: attempt.didSendViaMessagingTool,
           });
 
+          // Jarvis: run.ts → maybeSubmitJarvisProposalFromEmbeddedPayloads →
+          // normalize (normalizeProposalForJarvisIngress) → submitProposalToJarvis (signed POST).
           void maybeSubmitJarvisProposalFromEmbeddedPayloads({
             payloads,
             agentId: params.agentId,

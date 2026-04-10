@@ -3,12 +3,18 @@ import {
   normalizeProposalForJarvisIngress,
   tryParseJsonObjectFromAssistantText,
 } from "./normalize-proposal.js";
-import {
-  submitSignedJarvisIngress,
-  type SubmitSignedJarvisIngressResult,
-} from "./signed-submit.js";
+import { submitProposalToJarvis, type SubmitProposalToJarvisResult } from "./signed-submit.js";
 
 const log = createSubsystemLogger("jarvis");
+
+/** Single-line preview for logs; never log full assistant output. */
+function previewForLog(raw: string, maxChars = 120): string {
+  const one = raw.replace(/\s+/g, " ").trim();
+  if (one.length <= maxChars) {
+    return one;
+  }
+  return `${one.slice(0, maxChars)}…`;
+}
 
 export type EmbeddedPayloadSlice = {
   text?: string;
@@ -68,8 +74,8 @@ function resolveModelRef(meta: JarvisAutoSubmitAgentMeta): string {
   return `${p}/${m}`;
 }
 
-function mapSignedIngressToAutoSubmitResult(
-  res: SubmitSignedJarvisIngressResult,
+function mapProposalSubmitToAutoSubmitResult(
+  res: SubmitProposalToJarvisResult,
 ): JarvisAutoSubmitResult {
   const j = res.json;
   const okIngress = Boolean(res.ok && j?.ok === true);
@@ -115,6 +121,12 @@ export async function maybeSubmitJarvisProposal(params: {
 
   const parsed = tryParseJsonObjectFromAssistantText(params.rawOutput);
   if (!parsed) {
+    const prev = previewForLog(params.rawOutput);
+    if (prev) {
+      log.warn(
+        `[jarvis] skipped: non-json output (no parseable JSON object) preview=${JSON.stringify(prev)}`,
+      );
+    }
     return { submitted: false };
   }
 
@@ -125,17 +137,20 @@ export async function maybeSubmitJarvisProposal(params: {
   });
 
   if (!normalized) {
+    log.warn(
+      `[jarvis] skipped: invalid proposal shape (e.g. missing kind) preview=${JSON.stringify(previewForLog(params.rawOutput))}`,
+    );
     return { submitted: false };
   }
 
   try {
-    const res = await submitSignedJarvisIngress({
+    const res = await submitProposalToJarvis({
       baseUrl: resolveJarvisBaseUrl(),
       secret,
       body: normalized,
       fetchImpl: params.fetchImpl,
     });
-    return mapSignedIngressToAutoSubmitResult(res);
+    return mapProposalSubmitToAutoSubmitResult(res);
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     log.warn(`[jarvis] auto-submit failed reason=${msg}`);
@@ -143,6 +158,10 @@ export async function maybeSubmitJarvisProposal(params: {
   }
 }
 
+/**
+ * Entry from `runEmbeddedPiAgent`: last user-facing payload text → `maybeSubmitJarvisProposal`
+ * (parse JSON → `normalizeProposalForJarvisIngress` → `submitProposalToJarvis`).
+ */
 export async function maybeSubmitJarvisProposalFromEmbeddedPayloads(params: {
   payloads: EmbeddedPayloadSlice[];
   agentId?: string;
