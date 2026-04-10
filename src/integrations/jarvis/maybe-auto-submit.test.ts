@@ -107,6 +107,36 @@ describe("maybeSubmitJarvisProposal", () => {
     expect(r.submitted).toBe(false);
     expect(r.error).toContain("network down");
   });
+
+  it("does not submit when assistant text is not JSON", async () => {
+    vi.stubEnv("OPENCLAW_JARVIS_AUTO_SUBMIT", "1");
+    vi.stubEnv("JARVIS_INGRESS_OPENCLAW_SECRET", "z".repeat(32));
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
+
+    const r = await maybeSubmitJarvisProposal({
+      rawOutput: "Here is my helpful explanation with no JSON.",
+      agentMeta: {},
+      runId: "r1",
+    });
+    expect(r.submitted).toBe(false);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("does not submit when JSON object lacks a proposal kind", async () => {
+    vi.stubEnv("OPENCLAW_JARVIS_AUTO_SUBMIT", "1");
+    vi.stubEnv("JARVIS_INGRESS_OPENCLAW_SECRET", "z".repeat(32));
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
+
+    const r = await maybeSubmitJarvisProposal({
+      rawOutput: '{"foo":1}',
+      agentMeta: {},
+      runId: "r1",
+    });
+    expect(r.submitted).toBe(false);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
 });
 
 describe("extractLastUserFacingPayloadText", () => {
